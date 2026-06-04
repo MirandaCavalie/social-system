@@ -1,0 +1,45 @@
+<!--
+  COMPONENT · scene-bullets — 3-point list with staggered entrances
+  Paste MARKUP into #root, TIMELINE into the timeline, CSS into <style>.
+  Rename the id / .sN class / data-track-index / times to fit your composition.
+-->
+
+<!-- ============================ MARKUP ============================ -->
+<section id="scene-bullets" class="scene s2 clip" data-start="5" data-duration="6" data-track-index="1">
+  <div class="bg-layer" data-layout-ignore>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+  <div class="content">
+    <p class="eyebrow">Cómo funciona</p>
+    <h2 class="bullets-title">Tres pasos.</h2>
+    <ul class="bullets">
+      <li class="bullet"><span class="bullet-num">01</span><span class="bullet-text">Primer punto claro y corto.</span></li>
+      <li class="bullet"><span class="bullet-num">02</span><span class="bullet-text">Segundo punto que avanza la idea.</span></li>
+      <li class="bullet"><span class="bullet-num">03</span><span class="bullet-text">Tercer punto que cierra el concepto.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ CSS ============================ -->
+<style>
+  .bullets-title { font-weight: 800; font-size: 96px; line-height: 1; letter-spacing: -0.02em; margin-bottom: 64px; }
+  .bullets { list-style: none; display: flex; flex-direction: column; gap: 44px; }
+  .bullet { display: flex; align-items: baseline; gap: 32px; }
+  .bullet-num {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; font-size: 44px;
+    color: var(--accent); font-variant-numeric: tabular-nums; flex: 0 0 auto;
+  }
+  .bullet-text { font-size: 48px; font-weight: 500; color: var(--fg); line-height: 1.25; max-width: 760px; }
+</style>
+
+<!-- ============================ TIMELINE ============================ -->
+<script>
+  /* assumes: const tl = gsap.timeline({ paused: true });  — paste these into your timeline */
+  tl.to(".s2 .glow", { scale: 1.12, opacity: 0.7, duration: 3.0, ease: "sine.inOut", repeat: 1, yoyo: true }, 5.0);
+  tl.from(".s2", { opacity: 0, duration: 0.45, ease: "power1.out" }, 5.0);
+  tl.from(".s2 .eyebrow", { y: -26, opacity: 0, duration: 0.5, ease: "power3.out" }, 5.2);
+  tl.from(".s2 .bullets-title", { y: 48, opacity: 0, duration: 0.6, ease: "expo.out" }, 5.35);
+  /* staggered list entrance — varied via stagger, deterministic */
+  tl.from(".s2 .bullet", { x: -40, opacity: 0, duration: 0.5, ease: "power2.out", stagger: 0.18 }, 5.7);
+</script>

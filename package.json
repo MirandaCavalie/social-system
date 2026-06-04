@@ -1,0 +1,15 @@
+{
+  "name": "social-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sistema para producir videos short-form (explainers educativos, 9:16) con HyperFrames.",
+  "scripts": {
+    "new": "node scripts/new-video.mjs",
+    "render:all": "node scripts/render-all.mjs",
+    "list": "node scripts/new-video.mjs --list"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>El interés compuesto — Explainer</title>
+    <style>
+      :root {
+        --bg: #0d1321;
+        --surface: #1d2d44;
+        --fg: #f0ebd8;
+        --muted: #9fb2ce;
+        --accent: #ffc300;
+        --accent-ink: #0d1321;
+        --stage: #060a12;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        background: var(--stage);
+        overflow: hidden;
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--fg);
+      }
+
+      #root { position: relative; width: 1080px; height: 1920px; }
+
+      /* ---- Scene shell (opaque, full-bleed → clean crossfade cover) ---- */
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .bg-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+      .content {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 160px 88px;
+        box-sizing: border-box;
+      }
+      .s1 { z-index: 1; }
+      .s2 { z-index: 2; }
+      .s3 { z-index: 3; }
+
+      /* ---- Ambient decoratives ---- */
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        pointer-events: none;
+        opacity: 0.55;
+      }
+      .glow-a {
+        width: 720px; height: 720px;
+        top: -180px; right: -200px;
+        background: radial-gradient(circle, rgba(255, 195, 0, 0.45), transparent 68%);
+      }
+      .glow-b {
+        width: 640px; height: 640px;
+        bottom: -160px; left: -200px;
+        background: radial-gradient(circle, rgba(65, 90, 119, 0.55), transparent 70%);
+      }
+
+      /* ---- Typography ---- */
+      .eyebrow {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 30px;
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 40px;
+      }
+      .title {
+        font-family: "Inter", system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 150px;
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        font-size: 44px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 48px;
+        max-width: 760px;
+        line-height: 1.3;
+      }
+
+      /* Scene 2 — the number */
+      .stat-label {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 38px;
+        font-weight: 500;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+        margin-bottom: 24px;
+      }
+      .stat-num {
+        font-family: "Inter", system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 168px;
+        line-height: 1;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.03em;
+      }
+      .stat-caption {
+        font-size: 52px;
+        font-weight: 600;
+        color: var(--fg);
+        margin-top: 16px;
+      }
+      .stat-note {
+        font-size: 38px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 56px;
+        max-width: 820px;
+        line-height: 1.34;
+      }
+      .stat-note b { color: var(--fg); font-weight: 700; }
+
+      /* Scene 3 — CTA */
+      .cta-line {
+        font-family: "Inter", system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 168px;
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+      }
+      .cta-sub {
+        font-size: 46px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 44px;
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .cta-handle {
+        display: inline-block;
+        align-self: flex-start;
+        margin-top: 88px;
+        padding: 22px 44px;
+        border-radius: 28px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-weight: 700;
+        font-size: 40px;
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="root" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+
+      <!-- SCENE 1 — Intro -->
+      <section id="scene-intro" class="scene s1 clip" data-start="0" data-duration="5.4" data-track-index="0">
+        <div class="bg-layer" data-layout-ignore>
+          <div class="glow glow-a"></div>
+          <div class="glow glow-b"></div>
+        </div>
+        <div class="content">
+          <p class="eyebrow">Finanzas · 60 segundos</p>
+          <h1 class="title">El interés compuesto</h1>
+          <p class="subtitle">Por qué el tiempo importa más que el monto.</p>
+        </div>
+      </section>
+
+      <!-- SCENE 2 — The number -->
+      <section id="scene-stat" class="scene s2 clip" data-start="5" data-duration="6" data-track-index="1">
+        <div class="bg-layer" data-layout-ignore>
+          <div class="glow glow-a"></div>
+          <div class="glow glow-b"></div>
+        </div>
+        <div class="content">
+          <p class="stat-label">$200 al mes · 8% anual</p>
+          <div class="stat-num" id="counter">$298,000</div>
+          <p class="stat-caption">en 30 años.</p>
+          <p class="stat-note">Solo aportaste <b>$72,000</b>. El resto — <b>$226,000</b> — lo construyó el tiempo.</p>
+        </div>
+      </section>
+
+      <!-- SCENE 3 — CTA -->
+      <section id="scene-cta" class="scene s3 clip" data-start="10.6" data-duration="4.4" data-track-index="2">
+        <div class="bg-layer" data-layout-ignore>
+          <div class="glow glow-a"></div>
+          <div class="glow glow-b"></div>
+        </div>
+        <div class="content">
+          <h2 class="cta-line">Empieza hoy.</h2>
+          <p class="cta-sub">Tu yo del futuro lo agradece.</p>
+          <span class="cta-handle">@socialsystem</span>
+        </div>
+      </section>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* ----- Ambient breathing (finite repeats, per scene) ----- */
+      tl.to(".s1 .glow", { scale: 1.12, opacity: 0.7, duration: 2.7, ease: "sine.inOut", repeat: 1, yoyo: true }, 0);
+      tl.to(".s2 .glow", { scale: 1.12, opacity: 0.7, duration: 3.0, ease: "sine.inOut", repeat: 1, yoyo: true }, 5.0);
+      tl.to(".s3 .glow", { scale: 1.12, opacity: 0.7, duration: 2.2, ease: "sine.inOut", repeat: 1, yoyo: true }, 10.6);
+
+      /* ----- Scene 1 entrances ----- */
+      tl.from(".s1", { opacity: 0, duration: 0.4, ease: "power1.out" }, 0);
+      tl.from(".s1 .eyebrow", { y: -30, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.2);
+      tl.from(".s1 .title", { y: 64, opacity: 0, duration: 0.7, ease: "expo.out" }, 0.35);
+      tl.from(".s1 .subtitle", { y: 40, opacity: 0, duration: 0.6, ease: "power2.out" }, 0.6);
+
+      /* ----- Scene 2 entrances (crossfade cover over scene 1) ----- */
+      tl.from(".s2", { opacity: 0, duration: 0.45, ease: "power1.out" }, 5.0);
+      tl.from(".s2 .stat-label", { y: -26, opacity: 0, duration: 0.5, ease: "power3.out" }, 5.2);
+      tl.from(".s2 .stat-num", { scale: 0.8, opacity: 0, duration: 0.55, ease: "back.out(1.6)" }, 5.25);
+      tl.from(".s2 .stat-caption", { y: 30, opacity: 0, duration: 0.5, ease: "power2.out" }, 6.0);
+      tl.from(".s2 .stat-note", { y: 22, opacity: 0, duration: 0.5, ease: "power1.out" }, 6.4);
+
+      /* Deterministic count-up (gsap-eased → frame-seekable, no Math.random/Date.now) */
+      const fmt = new Intl.NumberFormat("en-US");
+      const counterEl = document.getElementById("counter");
+      const money = { v: 0 };
+      tl.to(money, {
+        v: 298000,
+        duration: 1.5,
+        ease: "power2.out",
+        onUpdate: () => { counterEl.textContent = "$" + fmt.format(Math.round(money.v)); },
+      }, 5.25);
+
+      /* ----- Scene 3 entrances (crossfade cover over scene 2) ----- */
+      tl.from(".s3", { opacity: 0, duration: 0.45, ease: "power1.out" }, 10.6);
+      tl.from(".s3 .cta-line", { y: 54, opacity: 0, duration: 0.6, ease: "expo.out" }, 10.8);
+      tl.from(".s3 .cta-sub", { y: 30, opacity: 0, duration: 0.5, ease: "power2.out" }, 11.1);
+      tl.from(".s3 .cta-handle", { scale: 0.9, opacity: 0, duration: 0.5, ease: "back.out(1.8)" }, 11.4);
+
+      /* ----- Final exit (only the last scene may animate out) ----- */
+      tl.to("#root", { opacity: 0, duration: 0.5, ease: "power2.in" }, 14.5);
+
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<!--
+  COMPONENT · scene-code — mono code block, line-by-line reveal
+  Paste MARKUP into #root, TIMELINE into the timeline, CSS into <style>.
+  Each code line is its own element so it can be revealed deterministically.
+-->
+
+<!-- ============================ MARKUP ============================ -->
+<section id="scene-code" class="scene s2 clip" data-start="5" data-duration="6.5" data-track-index="1">
+  <div class="bg-layer" data-layout-ignore>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+  <div class="content">
+    <p class="eyebrow">En código</p>
+    <div class="code-card">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <pre class="code"><code class="code-line">const ahorro = 200;        <span class="tok-c">// al mes</span></code><code class="code-line">const años  = 30;</code><code class="code-line">const total = futuro(ahorro, <span class="tok-n">0.08</span>, años);</code><code class="code-line"><span class="tok-k">return</span> total; <span class="tok-c">// → 298_000</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CSS ============================ -->
+<style>
+  .code-card {
+    background: var(--surface); border-radius: 28px; padding: 56px 56px 64px;
+    max-width: 904px; box-shadow: 0 0 90px rgba(255, 195, 0, 0.08);
+  }
+  .code-dots { display: flex; gap: 16px; margin-bottom: 40px; }
+  .code-dots span { width: 22px; height: 22px; border-radius: 50%; background: #3a4a66; }
+  .code { display: flex; flex-direction: column; gap: 22px; }
+  .code-line {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 40px; font-weight: 500;
+    color: var(--fg); line-height: 1.1; white-space: pre;
+  }
+  .tok-c { color: var(--muted); }
+  .tok-k { color: var(--accent); }
+  .tok-n { color: #7fd1c4; }
+</style>
+
+<!-- ============================ TIMELINE ============================ -->
+<script>
+  /* assumes: const tl = gsap.timeline({ paused: true }); */
+  tl.to(".s2 .glow", { scale: 1.12, opacity: 0.7, duration: 3.0, ease: "sine.inOut", repeat: 1, yoyo: true }, 5.0);
+  tl.from(".s2", { opacity: 0, duration: 0.45, ease: "power1.out" }, 5.0);
+  tl.from(".s2 .eyebrow", { y: -26, opacity: 0, duration: 0.5, ease: "power3.out" }, 5.2);
+  tl.from(".s2 .code-card", { y: 50, opacity: 0, scale: 0.96, duration: 0.6, ease: "expo.out" }, 5.35);
+  /* line-by-line reveal — deterministic stagger */
+  tl.from(".s2 .code-line", { opacity: 0, x: -24, duration: 0.4, ease: "power2.out", stagger: 0.22 }, 5.8);
+</script>

@@ -1,0 +1,254 @@
+<!doctype html>
+<!--
+  SHORT: El caso Ben & Jerry's · 9:16 · DOODLE / hand-drawn restyle.
+  VO: assets/vo-escena-benjerrys.mp3 (D=26.472s). Timing & SYNC anchors UNCHANGED:
+    BEAT_SPLIT=18.5 · SYNC_2021=14.2 · SYNC_10B=21.3
+  Strokes draw themselves via stroke-dashoffset (GSAP). Hand-drawn wobble via seeded feTurbulence.
+  Deterministic: no Math.random / Date.now. Display font Caveat (local woff2). Body Inter.
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>El caso Ben & Jerry's</title>
+    <style>
+      @font-face { font-family:"Caveat"; font-weight:400; font-style:normal;
+        src:url("fonts/caveat-400.woff2") format("woff2"); font-display:block; }
+      @font-face { font-family:"Caveat"; font-weight:700; font-style:normal;
+        src:url("fonts/caveat-700.woff2") format("woff2"); font-display:block; }
+
+      :root {
+        --paper: #f4efe3; --paper-2: #eae3d2; --ink: #2a2a28; --ink-soft: #5e594f;
+        --accent: #e5572b; --hl: #ffd23f;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px; height: 1920px; background: var(--paper); overflow: hidden;
+        font-family: "Inter", system-ui, sans-serif; color: var(--ink);
+      }
+      #root { position: relative; width: 1080px; height: 1920px; }
+
+      .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .content { position: relative; z-index: 1; width: 100%; height: 100%; display: flex;
+        flex-direction: column; padding: 200px 88px; box-sizing: border-box; }
+
+      .hand { font-family: "Caveat", "Inter", cursive; }
+
+      /* paper grain (deterministic, static, cheap) */
+      .paper-noise { position: absolute; inset: 0; z-index: 0; opacity: 0.06; mix-blend-mode: multiply; pointer-events: none; }
+
+      /* ---- header ---- */
+      #bg .content { justify-content: flex-start; }
+      .kicker { font-family: "Inter", sans-serif; font-size: 30px; font-weight: 600; letter-spacing: 0.04em;
+        color: var(--ink-soft); margin-bottom: 10px; transform: rotate(-1deg); transform-origin: left center; }
+      .header { font-family: "Caveat", cursive; font-weight: 700; font-size: 132px; line-height: 0.92;
+        color: var(--ink); max-width: 860px; transform: rotate(-1.5deg); transform-origin: left center; }
+
+      /* ---- BEAT A: hand-drawn timeline ---- */
+      #beatA .content { justify-content: center; align-items: center; text-align: center; }
+      .tl-label { font-family: "Caveat", cursive; font-weight: 700; font-size: 52px; color: var(--ink-soft);
+        margin-bottom: 40px; transform: rotate(-1deg); }
+      .tl-stage { position: relative; width: 800px; height: 90px; }
+      .tl-svg { position: absolute; inset: 0; width: 800px; height: 90px; }
+      .tl-marker { position: absolute; top: 45px; left: -16px; width: 34px; height: 34px; border-radius: 50%;
+        background: var(--accent); transform: translateY(-50%); }
+      .tl-ends { width: 800px; display: flex; justify-content: space-between; align-items: flex-start; margin-top: 26px; }
+      .yr { font-family: "Caveat", cursive; font-weight: 700; font-size: 104px; line-height: 0.9; }
+      .yr.start { color: var(--ink-soft); transform: rotate(-2deg); }
+      .yr.end { color: var(--accent); transform: rotate(2deg); position: relative; }
+      .sc-svg { position: absolute; left: -6px; right: -6px; bottom: -10px; width: calc(100% + 12px); height: 22px; }
+      .tl-callout { font-family: "Inter", sans-serif; margin-top: 70px; max-width: 800px; font-size: 40px;
+        font-weight: 500; line-height: 1.34; color: var(--ink); }
+      .tl-callout .ink-strong { font-weight: 700; }
+      /* highlight marker */
+      .hl-wrap { position: relative; display: inline; white-space: nowrap; }
+      .hl-bar { position: absolute; top: 2px; left: -6px; right: -6px; bottom: 2px; background: var(--hl);
+        opacity: 0.55; transform: scaleX(0); transform-origin: left center; border-radius: 4px; z-index: 0; }
+      .hl-text { position: relative; z-index: 1; font-weight: 700; }
+
+      /* ---- BEAT B: loss counter circled by hand ---- */
+      #beatB .content { justify-content: center; align-items: center; text-align: center; gap: 18px; }
+      .loss-label { font-family: "Caveat", cursive; font-weight: 700; font-size: 50px; color: var(--ink-soft); transform: rotate(-1deg); }
+      .counter-wrap { position: relative; display: inline-block; padding: 26px 40px; }
+      .loss-num { font-family: "Caveat", cursive; font-weight: 700; font-size: 128px; line-height: 1; color: var(--ink); }
+      .circle-svg { position: absolute; top: -10px; left: -16px; width: calc(100% + 32px); height: calc(100% + 20px);
+        transform: rotate(-2deg); pointer-events: none; }
+      .loss-sub { font-family: "Inter", sans-serif; font-size: 38px; font-weight: 500; color: var(--ink); max-width: 820px; line-height: 1.3; margin-top: 10px; }
+      /* CHANGE 1 — Ben cutout pinned into the 2000 scene (transparent PNG, paper shows through the alpha) */
+      .ben-photo { position: absolute; top: 1302px; left: 0; right: 0; margin-left: auto; margin-right: auto;
+        width: 450px; height: auto; filter: drop-shadow(0 0 2px #fbf8f0) drop-shadow(7px 11px 14px rgba(42,42,40,0.22)); }
+
+      /* CHANGE 3 — torn-paper rupture: Unilever | Ben */
+      .tear-half { position: absolute; top: 1290px; height: 270px; overflow: hidden; display: flex; align-items: center;
+        background: #faf7ef; filter: drop-shadow(0 0 3px #fcf9f1) drop-shadow(4px 6px 9px rgba(42,42,40,0.22)); }
+      .tear-half.left { left: 88px; width: 470px; justify-content: center; padding: 0 44px;
+        clip-path: polygon(0% 0%, 90% 0%, 84% 9%, 93% 18%, 85% 27%, 92% 36%, 86% 45%, 94% 54%, 85% 63%, 92% 72%, 86% 81%, 93% 90%, 88% 100%, 0% 100%); }
+      .tear-half.right { left: 522px; width: 470px; justify-content: center; padding: 14px 26px;
+        clip-path: polygon(12% 0%, 100% 0%, 100% 100%, 12% 100%, 8% 90%, 15% 81%, 7% 72%, 14% 63%, 8% 54%, 16% 45%, 7% 36%, 15% 27%, 8% 18%, 13% 9%); }
+      .tear-half .uni-logo { height: 190px; width: auto; max-width: 100%; display: block; }
+      .tear-half .helado-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="root" data-start="0" data-duration="26.5" data-width="1080" data-height="1920">
+
+      <!-- shared SVG filters (hand-drawn wobble + paper grain) — deterministic seeds -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <filter id="rough" x="-8%" y="-60%" width="116%" height="220%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="4" />
+          </filter>
+          <filter id="paperNoise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n" />
+            <feColorMatrix in="n" type="saturate" values="0" />
+          </filter>
+        </defs>
+      </svg>
+
+      <!-- VO -->
+      <audio id="vo" data-start="0" data-track-index="0" src="assets/vo-escena-benjerrys.mp3" data-volume="1"></audio>
+
+      <!-- Persistent paper + header -->
+      <div id="bg" class="layer clip" data-start="0" data-duration="26.5" data-track-index="1" style="z-index:1; background: var(--paper);">
+        <svg class="paper-noise" data-layout-ignore><rect width="100%" height="100%" filter="url(#paperNoise)" /></svg>
+        <div class="content">
+          <p class="kicker">Cuando una cláusula cuesta miles de millones</p>
+          <h1 class="header">El caso Ben &amp; Jerry's</h1>
+        </div>
+      </div>
+
+      <!-- BEAT A — hand-drawn timeline 2000 → 2021 -->
+      <div id="beatA" class="layer clip" data-start="0" data-duration="18.9" data-track-index="2" style="z-index:2;">
+        <div class="content">
+          <p class="tl-label">2000 — Unilever compra Ben &amp; Jerry's</p>
+          <div class="tl-stage">
+            <svg class="tl-svg" viewBox="0 0 820 90" preserveAspectRatio="none" data-layout-ignore>
+              <path id="tlPath" d="M14,46 C170,34 300,58 410,46 C540,32 690,58 806,46" fill="none"
+                stroke="#2a2a28" stroke-width="4" stroke-linecap="round" filter="url(#rough)" />
+            </svg>
+            <div class="tl-marker"></div>
+          </div>
+          <div class="tl-ends">
+            <span class="yr start">2000</span>
+            <span class="yr end" id="year2021">2021
+              <svg class="sc-svg" viewBox="0 0 220 22" preserveAspectRatio="none" data-layout-ignore>
+                <path id="sc2021" d="M4,12 Q34,2 64,12 Q94,21 124,12 Q154,2 184,12 Q206,18 216,12" fill="none"
+                  stroke="#e5572b" stroke-width="5" stroke-linecap="round" filter="url(#rough)" />
+              </svg>
+            </span>
+          </div>
+          <p class="tl-callout">Una junta independiente protegería
+            <span class="hl-wrap"><span class="hl-bar" id="hlMision"></span><span class="hl-text">la misión social</span></span>
+            para siempre… hasta que en <span class="ink-strong">2021</span> frenó ventas en territorios ocupados.</p>
+        </div>
+      </div>
+
+      <!-- BEAT B — loss counter + b-roll -->
+      <div id="beatB" class="layer clip" data-start="18.5" data-duration="8" data-track-index="3" style="z-index:3;">
+        <div class="content">
+          <p class="loss-label">Unilever · valor de mercado perdido</p>
+          <div class="counter-wrap">
+            <span class="loss-num" id="lossCounter">–$0</span>
+            <svg class="circle-svg" viewBox="0 0 900 240" preserveAspectRatio="none" data-layout-ignore>
+              <path id="circlePath" d="M40,128 C60,40 840,36 862,120 C880,196 70,212 44,132" fill="none"
+                stroke="#e5572b" stroke-width="6" stroke-linecap="round" filter="url(#rough)" />
+            </svg>
+          </div>
+          <p class="loss-sub">Estados de EE.UU. vendieron acciones. Demandas por todos lados.</p>
+        </div>
+      </div>
+
+      <!-- CHANGE 1: Ben cutout in the 2000 scene (real alpha via remove-background) -->
+      <img id="benPhoto" class="ben-photo clip" src="assets/ben-cutout.png" alt="" crossorigin="anonymous"
+           data-start="0" data-duration="18.9" data-track-index="6" data-layout-allow-overflow style="z-index:4;" />
+
+      <!-- CHANGE 3: torn-paper rupture — Unilever | Ben & Jerry's relationship breaking -->
+      <div id="tearLeft" class="tear-half left clip" data-start="22.4" data-duration="4.1" data-track-index="7" data-layout-allow-overflow style="z-index:4;">
+        <img class="uni-logo" src="assets/Unilever.svg" alt="Unilever" />
+      </div>
+      <div id="tearRight" class="tear-half right clip" data-start="22.4" data-duration="4.1" data-track-index="8" data-layout-allow-overflow style="z-index:4;">
+        <img class="helado-img" src="assets/helado-cutout.png" alt="" crossorigin="anonymous" />
+      </div>
+
+      <!-- CAPTIONS -->
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html"
+           data-start="0" data-duration="26.5" data-track-index="4" style="z-index:5;"></div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* ===== SYNC ANCHORS (unchanged) ===== */
+      const SYNC_2021 = 14.2;   // "...en 2021..."
+      const SYNC_10B  = 21.3;   // "...diez mil millones..."
+
+      /* Header */
+      tl.from("#bg .kicker", { y: -24, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.2);
+      tl.from("#bg .header", { y: 40, opacity: 0, rotation: -5, duration: 0.7, ease: "back.out(1.4)" }, 0.35);
+
+      /* BEAT A — self-drawing timeline */
+      tl.from("#beatA .tl-label", { y: -18, opacity: 0, duration: 0.5, ease: "power2.out" }, 0.7);
+      tl.from("#beatA .start", { opacity: 0, scale: 0.6, duration: 0.45, ease: "back.out(1.6)" }, 1.0);
+
+      /* CHANGE 1 — ice-cream tub: bounce-in big & centered, then a gentle idle float (deterministic) */
+      gsap.set("#benPhoto", { rotation: 2, transformOrigin: "center center" });
+      tl.from("#benPhoto", { y: 64, opacity: 0, scale: 0.5, rotation: -7, duration: 0.75, ease: "back.out(1.8)" }, 1.1);
+      tl.to("#benPhoto", { y: "-=14", duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 11 }, 1.95);
+
+      const tlPath = document.getElementById("tlPath");
+      const L = tlPath.getTotalLength();
+      gsap.set(tlPath, { strokeDasharray: L, strokeDashoffset: L });
+      tl.to(tlPath, { strokeDashoffset: 0, duration: SYNC_2021 - 1.5, ease: "none" }, 1.5);
+      tl.fromTo(".tl-marker", { x: 0 }, { x: 782, duration: SYNC_2021 - 1.5, ease: "none" }, 1.5);
+
+      /* 2021 lands on the word, then its scribble underline draws */
+      tl.from("#beatA .end", { opacity: 0, scale: 0.5, rotation: 12, duration: 0.5, ease: "back.out(2)", transformOrigin: "center center" }, SYNC_2021);
+      const sc = document.getElementById("sc2021");
+      const SL = sc.getTotalLength();
+      gsap.set(sc, { strokeDasharray: SL, strokeDashoffset: SL });
+      tl.to(sc, { strokeDashoffset: 0, duration: 0.5, ease: "power1.inOut" }, SYNC_2021 + 0.45);
+
+      /* callout + highlight on "la misión social" */
+      tl.from("#beatA .tl-callout", { y: 26, opacity: 0, duration: 0.6, ease: "power2.out" }, SYNC_2021 + 0.4);
+      tl.to("#hlMision", { scaleX: 1, duration: 0.45, ease: "power2.out" }, SYNC_2021 + 1.1);
+
+      /* BEAT B — loss counter + hand-drawn circle */
+      tl.from("#beatB", { opacity: 0, duration: 0.45, ease: "power1.out" }, 18.5);
+      tl.from("#beatB .loss-label", { y: -20, opacity: 0, duration: 0.5, ease: "power3.out" }, 18.8);
+      tl.from("#beatB .counter-wrap", { scale: 0.7, opacity: 0, duration: 0.5, ease: "back.out(1.8)" }, 18.95);
+
+      /* Value draining into the red: counts DOWN (0 → −$10,000,000,000) in million-sized ticks,
+         dramatic & deterministic, LANDING exactly on SYNC_10B ("...diez mil millones"). */
+      const lossEl = document.getElementById("lossCounter");
+      const MILLION = 1000000, LOSS_TARGET = 10000000000, COUNT_DUR = 2.3;
+      const fmtUS = new Intl.NumberFormat("en-US");
+      const loss = { v: 0 };
+      tl.to(loss, {
+        v: LOSS_TARGET, duration: COUNT_DUR, ease: "power1.inOut",
+        onUpdate: () => {
+          const stepped = Math.round(loss.v / MILLION) * MILLION;   // million-increment ticks
+          lossEl.textContent = "–$" + fmtUS.format(stepped);
+        },
+      }, SYNC_10B - COUNT_DUR);
+
+      /* marker circle traces around the figure as it lands on the word */
+      const cp = document.getElementById("circlePath");
+      const CL = cp.getTotalLength();
+      gsap.set(cp, { strokeDasharray: CL, strokeDashoffset: CL });
+      tl.to(cp, { strokeDashoffset: 0, duration: 0.85, ease: "power1.inOut" }, SYNC_10B);
+
+      tl.from("#beatB .loss-sub", { y: 22, opacity: 0, duration: 0.5, ease: "power2.out" }, SYNC_10B + 0.9);
+
+      /* CHANGE 3 — torn paper enters joined, then RIPS apart on the fallout beat (last beat → motion allowed) */
+      tl.from("#tearLeft",  { y: 44, opacity: 0, duration: 0.5, ease: "power2.out" }, 22.6);
+      tl.from("#tearRight", { y: 44, opacity: 0, duration: 0.5, ease: "power2.out" }, 22.66);
+      tl.to("#tearLeft",  { x: -110, rotation: -2.5, duration: 0.7, ease: "power3.in" }, 23.8);
+      tl.to("#tearRight", { x: 110,  rotation: 2.5,  duration: 0.7, ease: "power3.in" }, 23.8);
+
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

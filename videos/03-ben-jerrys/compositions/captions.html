@@ -1,0 +1,55 @@
+<!--
+  Sub-composition: captions (social, bottom) for "El caso Ben & Jerry's".
+  Canonical caption pattern (refs/captions.md): one composition, each line is a div animated
+  IN/OUT by opacity on the timeline (deterministic) — not 10 separate clips. Keeps the timeline
+  light and avoids the timeline_track_too_dense lint.
+  Timed to the real phrase boundaries of assets/vo-escena-benjerrys.mp3 (recortado, D=26.472s).
+-->
+<template id="captions-template">
+  <div id="captions" data-composition-id="captions" data-width="1080" data-height="1920">
+    <style>
+      #captions { position: relative; width: 1080px; height: 1920px; }
+      #captions .cap-row {
+        position: absolute; left: 0; right: 0; bottom: 150px; display: flex; justify-content: center;
+        padding: 0 64px; box-sizing: border-box; opacity: 0;
+      }
+      #captions .pill {
+        max-width: 880px; text-align: center; background: #efe7d4; border: 3px solid #2a2a28;
+        border-radius: 16px; padding: 22px 38px; font-size: 46px; font-weight: 700; line-height: 1.2;
+        color: #2a2a28; font-family: "Inter", system-ui, sans-serif; transform: rotate(-0.6deg);
+        box-shadow: 5px 6px 0 rgba(42,42,40,0.16);
+      }
+      #captions .pill b { color: #c2410c; }
+    </style>
+
+    <div class="cap-row" id="c1"><span class="pill">En el <b>2000</b>, Unilever compra Ben &amp; Jerry's</span></div>
+    <div class="cap-row" id="c2"><span class="pill">pero acepta una cláusula rarísima</span></div>
+    <div class="cap-row" id="c3"><span class="pill">una junta independiente protegería <b>la misión social</b></span></div>
+    <div class="cap-row" id="c4"><span class="pill">sin importar quién fuera el dueño</span></div>
+    <div class="cap-row" id="c5"><span class="pill">Funcionó… veinte años</span></div>
+    <div class="cap-row" id="c6"><span class="pill">Hasta que en <b>2021</b> dejó de vender en territorios ocupados</span></div>
+    <div class="cap-row" id="c7"><span class="pill">Y ahí explotó todo</span></div>
+    <div class="cap-row" id="c8"><span class="pill">Unilever perdió ~<b>$10 mil millones</b> en valor</span></div>
+    <div class="cap-row" id="c9"><span class="pill">Estados de EE.UU. vendieron sus acciones</span></div>
+    <div class="cap-row" id="c10"><span class="pill">Demandas por todos lados</span></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* [selector, in, out] — windows from the audio's real phrase boundaries */
+      const CAPS = [
+        ["#c1", 0.10, 4.70], ["#c2", 5.69, 8.10], ["#c3", 8.40, 11.00], ["#c4", 11.10, 12.40],
+        ["#c5", 12.45, 13.50], ["#c6", 13.55, 17.90], ["#c7", 18.56, 19.56], ["#c8", 20.11, 22.32],
+        ["#c9", 22.99, 25.03], ["#c10", 25.35, 26.45],
+      ];
+      CAPS.forEach(([sel, tin, tout]) => {
+        tl.fromTo(sel, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.30, ease: "power2.out" }, tin);
+        tl.to(sel, { opacity: 0, duration: 0.20, ease: "power2.in" }, tout - 0.20);
+        tl.set(sel, { opacity: 0 }, tout);           // deterministic kill
+      });
+      window.__timelines["captions"] = tl;
+    </script>
+  </div>
+</template>

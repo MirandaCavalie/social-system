@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Rendered output (large binaries — keep out of git)
+renders/
+**/renders/
+*.mp4
+*.mov
+*.webm
+*.png-sequence/
+
+# HyperFrames caches & generated artifacts
+.hyperframes/
+**/.hyperframes/
+capture/
+**/capture/
+
+# Heavy media sources (track via Git LFS or external storage instead)
+# Comment these out if you DO want to version small assets.
+**/assets/*.mp4
+**/assets/*.mov
+**/assets/*.wav
+**/assets/*.mp3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
